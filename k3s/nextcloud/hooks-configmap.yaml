@@ -12,4 +12,4 @@ data:
         updatenotification related_resources contactsinteraction \
         webhook_listeners files_reminders app_api privacy sharebymail \
         text files_pdfviewer files_downloadlimit password_policy \
-        bruteforcesettings logreader serverinfo profile
+        bruteforcesettings logreader serverinfo
