@@ -6,8 +6,9 @@ metadata:
 spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11-standard-trixie
-  enablePodAntiAffinity: true
-  podAntiAffinityType: required
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
   storage:
     size: 20Gi
   resources:
