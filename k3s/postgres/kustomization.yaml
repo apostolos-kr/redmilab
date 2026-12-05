@@ -12,7 +12,8 @@ helmCharts:
     includeCRDs: true
 
 resources:
-  - external-secrets.yaml
+  - nextcloud-db-external-secret.yaml
+  - vaultwarden-db-external-secret.yaml
   - cluster.yaml
   - nextcloud-database.yaml
   - vaultwarden-database.yaml
