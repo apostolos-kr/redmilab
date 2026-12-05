@@ -5,13 +5,6 @@
   roles:
     - dns
 
-- name: Setup storage
-  hosts: storage
-  become: true
-  roles:
-    - postgresql
-    - nfs
-
 - name: Power fixes
   hosts: xiaomi-whyred
   become: true
@@ -24,10 +17,21 @@
   roles:
     - cronjobs
     - firewall
+
+- name: Setup k3s server
+  hosts: k3s_server
+  become: true
+  roles:
+    - k3s
+
+- name: Setup k3s agents
+  hosts: k3s_agents
+  become: true
+  roles:
     - k3s
 
 - name: Setup Argo CD
-  hosts: k3s_nodes[0]
+  hosts: k3s_server
   become: true
   roles:
     - argocd

@@ -1,7 +1,0 @@
-# Managed by Ansible
-local   all   postgres   peer
-{% for database in postgresql_databases %}
-{% for node in groups['k3s_nodes'] %}
-host    {{ database.name }}   {{ database.user }}   {{ hostvars[node].ansible_host }}/32   scram-sha-256
-{% endfor %}
-{% endfor %}
