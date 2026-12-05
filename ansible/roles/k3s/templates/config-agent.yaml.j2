@@ -1,0 +1,6 @@
+# Managed by Ansible
+server: https://{{ hostvars[groups['k3s_server'][0]].ansible_host }}:6443
+token: "{{ k3s_token }}"
+node-ip: {{ ansible_host }}
+flannel-iface: tailscale0
+resolv-conf: /etc/rancher/k3s/resolv.conf

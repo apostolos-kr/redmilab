@@ -5,9 +5,7 @@ metadata:
   name: vaultwarden-data
 spec:
   accessModes:
-    - ReadWriteMany
-  storageClassName: ""
-  volumeName: vaultwarden-data
+    - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
