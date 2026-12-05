@@ -70,9 +70,9 @@ spec:
               httpHeaders:
                 - name: Host
                   value: nextcloud.tailba091b.ts.net
-            timeoutSeconds: 5
-            failureThreshold: 120
-            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 60
+            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /status.php
@@ -80,8 +80,9 @@ spec:
               httpHeaders:
                 - name: Host
                   value: nextcloud.tailba091b.ts.net
-            timeoutSeconds: 5
-            periodSeconds: 30
+            timeoutSeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /status.php
@@ -89,9 +90,9 @@ spec:
               httpHeaders:
                 - name: Host
                   value: nextcloud.tailba091b.ts.net
-            timeoutSeconds: 5
-            periodSeconds: 60
-            failureThreshold: 6
+            timeoutSeconds: 10
+            periodSeconds: 30
+            failureThreshold: 5
           volumeMounts:
             - {name: data, mountPath: /var/www/html}
             - {name: hooks, mountPath: /docker-entrypoint-hooks.d/before-starting, readOnly: true}
