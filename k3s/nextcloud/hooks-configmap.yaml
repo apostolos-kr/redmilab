@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nextcloud-hooks
+data:
+  disable-apps.sh: |
+    #!/bin/sh
+    php /var/www/html/occ app:disable \
+        dashboard weather_status user_status recommendations firstrunwizard \
+        photos circles survey_client support nextcloud_announcements \
+        updatenotification related_resources contactsinteraction \
+        webhook_listeners files_reminders app_api privacy sharebymail \
+        text files_pdfviewer files_downloadlimit password_policy \
+        bruteforcesettings logreader serverinfo profile
