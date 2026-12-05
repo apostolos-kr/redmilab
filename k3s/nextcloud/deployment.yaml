@@ -94,7 +94,12 @@ spec:
             failureThreshold: 6
           volumeMounts:
             - {name: data, mountPath: /var/www/html}
+            - {name: hooks, mountPath: /docker-entrypoint-hooks.d/before-starting, readOnly: true}
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: nextcloud-data
+        - name: hooks
+          configMap:
+            name: nextcloud-hooks
+            defaultMode: 493
