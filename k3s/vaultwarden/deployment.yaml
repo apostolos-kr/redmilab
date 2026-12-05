@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   name: vaultwarden
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -15,6 +15,8 @@ spec:
       labels:
         app: vaultwarden
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: xiaomi-mido
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

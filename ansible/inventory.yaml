@@ -2,16 +2,20 @@
 all:
   children:
     k3s_nodes:
-      hosts:
-        xiaomi-whyred:
-          ansible_host: "{{ lookup('ansible.builtin.pipe', 'tailscale ip --4 xiaomi-whyred') }}"
-          ansible_user: admin
-        xiaomi-mido:
-          ansible_host: "{{ lookup('ansible.builtin.pipe', 'tailscale ip --4 xiaomi-mido') }}"
-          ansible_user: admin
-    storage:
-      hosts:
-        netbook:
-          ansible_become_method: community.general.doas
-          ansible_host: "{{ lookup('ansible.builtin.pipe', 'tailscale ip --4 netbook') }}"
-          ansible_user: admin
+      children:
+        k3s_server:
+          vars:
+            k3s_mode: server
+            k3s_service: k3s
+          hosts:
+            xiaomi-whyred:
+              ansible_host: "{{ lookup('ansible.builtin.pipe', 'tailscale ip --4 xiaomi-whyred') }}"
+              ansible_user: admin
+        k3s_agents:
+          vars:
+            k3s_mode: agent
+            k3s_service: k3s-agent
+          hosts:
+            xiaomi-mido:
+              ansible_host: "{{ lookup('ansible.builtin.pipe', 'tailscale ip --4 xiaomi-mido') }}"
+              ansible_user: admin

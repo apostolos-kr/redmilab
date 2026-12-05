@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   name: nextcloud
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -15,6 +15,8 @@ spec:
       labels:
         app: nextcloud
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: xiaomi-mido
       securityContext:
         runAsNonRoot: true
         runAsUser: 33
@@ -34,7 +36,7 @@ spec:
                 - ALL
           env:
             - name: POSTGRES_HOST
-              value: netbook.tailba091b.ts.net
+              value: postgres-rw.postgres.svc.cluster.local
             - name: POSTGRES_DB
               value: nextcloud
             - name: POSTGRES_USER
