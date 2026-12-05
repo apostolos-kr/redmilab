@@ -1,0 +1,27 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11-standard-trixie
+  enablePodAntiAffinity: true
+  podAntiAffinityType: required
+  storage:
+    size: 20Gi
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  managed:
+    roles:
+      - name: nextcloud
+        login: true
+        passwordSecret:
+          name: nextcloud-db
+      - name: vaultwarden
+        login: true
+        passwordSecret:
+          name: vaultwarden-db

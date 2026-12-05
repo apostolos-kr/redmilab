@@ -16,7 +16,6 @@
     name:
       - curl
       - ca-certificates
-      - nfs-utils
     state: present
     update_cache: true
 
@@ -24,7 +23,6 @@
   ansible.builtin.assert:
     that:
       - k3s_token | length > 0
-      - k3s_db_password | length > 0
     quiet: true
 
 - name: Download the pinned k3s install script
@@ -35,7 +33,7 @@
 
 - name: Install k3s
   ansible.builtin.command:
-    cmd: sh /tmp/k3s-install.sh
+    cmd: "sh /tmp/k3s-install.sh {{ k3s_mode }}"
     creates: /usr/local/bin/k3s
   environment:
     INSTALL_K3S_VERSION: "{{ k3s_version }}"
@@ -56,7 +54,7 @@
 
 - name: Write the k3s config
   ansible.builtin.template:
-    src: config.yaml.j2
+    src: "config-{{ k3s_mode }}.yaml.j2"
     dest: /etc/rancher/k3s/config.yaml
     mode: "0600"
   no_log: true
@@ -65,7 +63,7 @@
 
 - name: Start k3s after Tailscale
   ansible.builtin.lineinfile:
-    path: /etc/conf.d/k3s
+    path: "/etc/conf.d/{{ k3s_service }}"
     search_string: "rc_need="
     line: 'rc_need="tailscale"'
     create: true
@@ -76,12 +74,13 @@
 
 - name: Enable and start k3s
   ansible.builtin.service:
-    name: k3s
+    name: "{{ k3s_service }}"
     enabled: true
     state: started
 
 - name: Wait until this node is Ready
   ansible.builtin.command: "/usr/local/bin/k3s kubectl wait --for=condition=Ready node/{{ ansible_facts['hostname'] }} --timeout=60s"
+  delegate_to: "{{ groups['k3s_server'][0] }}"
   register: k3s_ready
   until: k3s_ready.rc == 0
   retries: 5
