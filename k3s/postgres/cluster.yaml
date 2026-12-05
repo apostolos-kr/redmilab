@@ -20,9 +20,15 @@ spec:
     roles:
       - name: nextcloud
         login: true
+        ensure: present
+        inherit: true
+        connectionLimit: -1
         passwordSecret:
           name: nextcloud-db
       - name: vaultwarden
         login: true
+        ensure: present
+        inherit: true
+        connectionLimit: -1
         passwordSecret:
           name: vaultwarden-db
