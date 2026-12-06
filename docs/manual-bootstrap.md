@@ -69,44 +69,7 @@ cat /sys/class/power_supply/qcom-battery/voltage_max_design   # 3900000
 
 Do this before the hand-off so the phones never sit at full voltage.
 
-## 2. Netbook (`netbook`, Alpine, `doas`)
-
-### 2.1 Passwordless doas
-
-```sh
-doas sh -c 'echo "permit nopass admin" > /etc/doas.d/admin.conf'
-doas chmod 440 /etc/doas.d/admin.conf
-doas -C /etc/doas.d/admin.conf   # verify config
-doas id                          # verify no password prompt
-```
-
-Ansible uses `ansible_become_method: community.general.doas` for this host (see `ansible/inventory.yaml`).
-
-### 2.2 Community repos + python3
-
-```sh
-doas sed -i 's/^#\(.*\/community\)/\1/' /etc/apk/repositories
-doas apk update
-doas apk add python3
-python3 --version
-which python3
-```
-
-Python is required for Ansible.
-
-### 2.3 Tailscale
-
-```sh
-doas apk update
-doas apk add tailscale tailscale-openrc
-doas rc-update add tailscale default
-doas rc-service tailscale start
-doas tailscale up --ssh
-```
-
-Then add tags/settings in the Tailscale console.
-
-## 3. Hand-off to Ansible
+## 2. Hand-off to Ansible
 
 Once the above is done and secrets have been added to infisical, everything else is automated. Merging to `main`
 triggers the `Deploy` workflow (`.github/workflows/deploy.yaml`), which runs
