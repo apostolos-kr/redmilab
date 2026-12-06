@@ -2,10 +2,6 @@
 apply: always
 ---
 
----
-apply: always
----
-
 # redmilab — instructions
 
 ## Purpose
@@ -16,9 +12,7 @@ homelab declaratively — no manual snowflake configuration.
 
 Target end state:
 
-- k3s cluster across the phones with an **external datastore** (not
-  embedded etcd/sqlite), so the control plane is decoupled from any
-  single node.
+- k3s cluster across the phones.
 - Full GitOps on the cluster with **Argo CD**; cluster secrets managed
   by **External Secrets Operator (ESO) backed by Infisical**.
 - **Tailscale Kubernetes operator** hosted in the cluster.
@@ -29,18 +23,14 @@ Target end state:
 |-----------------|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | `xiaomi-whyred` | Redmi Note 5 (Snapdragon 636, sdm636), 4 GB RAM                                        | postmarketOS (Alpine-based, OpenRC)                                       |
 | `xiaomi-mido`   | Redmi Note 4X (Snapdragon 625 / MSM8953, 8× Cortex-A53 @ 2.0 GHz), 4 GB RAM            | postmarketOS (Alpine-based, OpenRC)                                       |
-| `netbook`       | ASUS Eee PC (32-bit Intel Atom, 2 GB RAM, 256 GB SSD)                                  | Alpine Linux 32-bit (x86), OpenRC; escalates via `community.general.doas` |
 
-- The phones are the k3s nodes (`k3s_nodes` group). `whyred` additionally
-  gets the `cpuidle-fix` role; do not apply whyred-specific workarounds
-  to `mido`.
-- The netbook is in the `storage` group and hosts shared/stateful bits
-  (e.g. the planned external k3s datastore). **It is a single point of
-  failure for the setup** — acknowledge this in any design suggestion;
-  removing the SPOF is out of scope unless asked.
-- The netbook can never be a k3s node: k3s ships `x86_64`/`armhf`/`arm64`
-  binaries only, no 32-bit x86. Cluster nodes are the two phones
-  (both 64-bit ARM); the netbook is storage/datastore only.
+- The phones are the k3s nodes (`k3s_nodes` group): `whyred` is the
+  server (`k3s_server`) and `mido` the agent (`k3s_agents`). `whyred`
+  additionally gets the `cpuidle-fix` role; do not apply whyred-specific
+  workarounds to `mido`.
+- `whyred` is the only k3s server with embedded SQLite, so it is a
+  **single point of failure for the control plane**. Acknowledge this in
+  any design suggestion; removing the SPOF is out of scope unless asked.
 - Phones stay plugged in; battery longevity is managed by capping the
   charge voltage in each phone's device tree (`docs/battery-voltage-limit.md`).
 - Known hardware quirk, do not regress: whyred idles hot (~700 mA) due
@@ -61,8 +51,7 @@ Target end state:
   tailnet, UDP 8472 (flannel VXLAN) to the tailnet, and pod-network
   forwarding. There is no LAN rule.
 - Ansible connects as `admin` to Tailscale IPs resolved from the host
-  names (`tailscale ip` lookup in `ansible/inventory.yaml`); netbook
-  escalates via `community.general.doas`.
+  names (`tailscale ip` lookup in `ansible/inventory.yaml`).
 
 ## Change management: the Deploy workflow owns the machines
 
@@ -79,8 +68,8 @@ Target end state:
 ## Money: zero budget
 
 - No spending on software or hardware. No paid SaaS tiers, no new
-  devices, no "just buy a…". Design within the 2 phones + netbook +
-  free-tier services already in use.
+  devices, no "just buy a…". Design within the 2 phones + free-tier
+  services already in use.
 
 ## Secrets
 
@@ -105,17 +94,9 @@ Target end state:
 - Ansible's job here is twofold: configure the machines (packages,
   services, firewall, cronjobs, device-specific fixes) and bootstrap
   the entire k3s cluster. `site.yaml` composes one role per concern.
-- `pip install ansible` (community package) already bundles
-  `community.general`; there is intentionally no `requirements.yaml`.
 - `yamllint` and `ansible-lint` run on every PR (see CI below) and are
   the quality gate: new roles/tasks must be lint-clean. If a linter flags
   new code, fix the code, not the config — no `skip_list` without asking.
-- Alpine Postgres packaging quirk (verified Oct 2026): `setup` moves
-  configs to `/etc/postgresql/` (symlink to `postgresql<ver>/`) and
-  symlinks them back into the data dir. `lineinfile` follows those
-  links, but `template`/`copy` *replace* them with regular files the
-  server never reads — so manage Postgres configs at their `/etc`
-  paths directly, never via the data dir.
 
 ## GitOps layout (`k3s/`)
 
